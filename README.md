@@ -50,3 +50,19 @@ confidentiels sans mesures de sécurité supplémentaires.
 .\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
 .\.venv\Scripts\python.exe -m unittest -v test_workflow
 ```
+
+## Préparer les zones de signature
+1. Le demandeur clique sur Nouvelle demande, sélectionne un PDF et l'ordre
+   des signataires. Le PDF est enregistré en brouillon : aucun signataire
+   ne peut encore le voir ni le signer.
+2. Choisir un signataire dans le panneau droit, aller à la page voulue,
+   cliquer ou glisser pour positionner sa zone, ajuster largeur et hauteur.
+   Recommencer pour chaque signataire. Les zones ne peuvent pas se chevaucher.
+3. Enregistrer le brouillon pour conserver les emplacements ou cliquer sur
+   Envoyer pour signature une fois toutes les zones placées.
+4. Au tour du signataire, l'application ouvre la page prévue. Il dessine sa
+   signature, qui se place automatiquement dans le rectangle attribué.
+   Le backend refuse toute autre page ou position.
+5. L'ordre et les zones sont verrouillés après l'envoi.
+Les circuits envoyés avant cette version restent utilisables avec leur ancien
+placement libre ; les nouveaux dossiers exigent des zones.

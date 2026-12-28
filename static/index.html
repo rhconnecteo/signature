@@ -2,31 +2,56 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DigiSign Local</title><link rel="stylesheet" href="/static/style.css">
+<title>DigiSign • Espace de signature</title><link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
-<header><div class="brand"><span class="logo">D</span><div><strong>DigiSign</strong><small>Signature PDF locale</small></div></div><div class="account" hidden id="account"><span id="who" class="local"></span><button class="quiet" id="logout">Déconnexion</button></div></header>
-<main>
-<section id="login-panel" class="panel login-panel">
-<h1>Connexion</h1><p class="hint">Connectez-vous avec votre compte personnel.</p>
-<form id="login-form"><label for="username">Utilisateur</label><input id="username" autocomplete="username" required placeholder="demandeur"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required><button class="button primary wide" type="submit">Se connecter</button><p id="login-error" role="alert" hidden></p></form>
-</section>
-<div id="workspace" hidden>
-<div class="heading"><div><h1 id="heading">Mes dossiers</h1><p class="hint" id="subtitle"></p></div><button class="quiet" id="refresh">Actualiser</button></div>
-<section class="panel" id="request-panel" hidden>
-<h2>Nouvelle demande de signature</h2><p class="hint">Choisissez les signataires dans l’ordre souhaité. Un compte ne peut apparaître qu'une fois.</p>
-<form id="request-form">
-<div class="order-fields"><label>Étape 1<select class="order" required><option value="">Choisir un signataire</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label>
-<label>Étape 2<select class="order"><option value="">Aucune</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label>
-<label>Étape 3<select class="order"><option value="">Aucune</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label></div>
-<div class="upload-controls"><input id="file" type="file" accept=".pdf,application/pdf" required><button class="button primary" type="submit">Envoyer la demande</button></div>
-</form></section>
-<p id="message" role="status" hidden></p>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols"><defs>
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 3h8l6 6v12H5zM13 3v6h6M8 16l3-3 2 2 3-3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10 6.2a12 12 0 0 1 2-.2c6.4 0 10 6 10 6a15 15 0 0 1-3 3.5M6 6.8C3.6 8.6 2 12 2 12s3.6 6 10 6a12 12 0 0 0 4-.7"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 13h8M8 17h6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 10a7 7 0 1 0 0 5M19 4v6h-6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 3H4v18h6M10 12h10m-4-4 4 4-4 4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m5 15 11-11 4 4L9 19l-5 1zM13 7l4 4"/></symbol>
+</defs></svg>
+<section id="login-panel" class="login-shell">
+<div class="login-art">
+  <div class="brand light"><span class="brand-mark"><svg><use href="#i-logo"/></svg></span><span>DigiSign<small>Local</small></span></div>
+  <div class="art-content"><div class="art-kicker"><span></span> ESPACE DE SIGNATURE</div><h1>Vos documents.<br>Votre circuit.<br><em>Votre maîtrise.</em></h1><p>Préparez, transmettez et signez vos PDF dans un environnement de travail local.</p>
+  <div class="art-document"><div class="art-file"><span><svg><use href="#i-file"/></svg></span><div><b>Document PDF</b><small>Circuit de validation</small></div><span class="art-status"><svg><use href="#i-check"/></svg> Signé</span></div><div class="art-lines"><i></i><i></i><i></i></div><div class="art-signatures"><div><small>SIGNATAIRE 1</small><strong>✓ Signature enregistrée</strong></div><div><small>SIGNATAIRE 2</small><strong>À signer</strong></div></div><div class="art-progress"><span></span></div></div>
+  </div><div class="local-message"><svg><use href="#i-lock"/></svg> Stockage sur votre ordinateur</div>
+</div>
+<div class="login-main">
+  <div class="mobile-brand brand"><span class="brand-mark"><svg><use href="#i-logo"/></svg></span><span>DigiSign<small>Local</small></span></div>
+  <div class="login-card"><span class="eyebrow">BIENVENUE</span><h2>Connexion</h2><p>Accédez à votre espace personnel de signature.</p>
+  <form id="login-form"><label for="username">Nom d'utilisateur</label><input id="username" autocomplete="username" required placeholder="Votre identifiant"><label for="password">Mot de passe</label><div class="password-field"><input id="password" type="password" autocomplete="current-password" required placeholder="Votre mot de passe"><button id="toggle-password" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg><use id="eye-icon" href="#i-eye"/></svg></button></div><p id="login-error" role="alert" hidden></p><button id="login-submit" class="primary login-button" type="submit">Se connecter <svg><use href="#i-arrow"/></svg></button></form><div class="login-foot"><svg><use href="#i-lock"/></svg> Accès réservé aux comptes autorisés.</div></div>
+</div></section>
+<div id="workspace" class="app" hidden>
+<aside class="sidebar"><div class="brand"><span class="brand-mark"><svg><use href="#i-logo"/></svg></span><span>DigiSign<small>Local</small></span></div><div class="sidebar-heading">DOCUMENTS</div>
+<button class="nav-item active" data-filter="all"><svg><use href="#i-file"/></svg> Tous les dossiers <span id="nav-all">0</span></button>
+<button class="nav-item" id="nav-draft" data-filter="brouillon"><svg><use href="#i-edit"/></svg> Brouillons <span id="nav-brouillon">0</span></button>
+<button class="nav-item" data-filter="en_cours"><svg><use href="#i-clock"/></svg> En cours <span id="nav-en_cours">0</span></button>
+<button class="nav-item" data-filter="termine"><svg><use href="#i-check"/></svg> Terminés <span id="nav-termine">0</span></button>
+<div class="sidebar-bottom"><div class="local-pill"><span></span> Stockage local</div><div class="account"><div class="avatar" id="avatar"></div><div><strong id="who"></strong><small id="role-name"></small></div><button id="logout" class="icon-btn" aria-label="Se déconnecter" title="Déconnexion"><svg><use href="#i-logout"/></svg></button></div></div></aside>
+<main class="main">
+<header class="topbar"><div><div class="breadcrumb">Espace de travail / Documents</div><h1 id="heading">Mes dossiers</h1></div><div class="top-actions"><button id="refresh" class="secondary icon-btn" aria-label="Actualiser" title="Actualiser"><svg><use href="#i-refresh"/></svg></button><button id="new-request" class="primary" hidden><svg><use href="#i-plus"/></svg> Nouvelle demande</button></div></header>
+<p id="message" class="notice" role="status" hidden></p>
+<section class="metrics"><article><div class="metric-icon"><svg><use href="#i-file"/></svg></div><div><small>Dossiers</small><strong id="count-all">0</strong></div></article><article><div class="metric-icon amber"><svg><use href="#i-clock"/></svg></div><div><small>En cours</small><strong id="count-progress">0</strong></div></article><article><div class="metric-icon mint"><svg><use href="#i-check"/></svg></div><div><small>Terminés</small><strong id="count-done">0</strong></div></article></section>
+<section class="panel request" id="request-panel" hidden><div class="section-head"><div><h2>Nouvelle demande</h2><p>Importez le PDF et choisissez l’ordre du circuit. Vous placerez les zones après l’importation.</p></div><button id="close-request" class="secondary">Fermer</button></div><form id="request-form">
+<div class="order-fields"><label>Étape 1<select class="order" required><option value="">Choisir un signataire</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label><label>Étape 2<select class="order"><option value="">Aucune</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label><label>Étape 3<select class="order"><option value="">Aucune</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label></div><div class="upload-controls"><label class="file-picker"><svg><use href="#i-file"/></svg><span id="file-label">Sélectionner un PDF</span><input id="file" type="file" accept=".pdf,application/pdf" required></label><button class="primary" id="create-draft" type="submit">Préparer le document <svg><use href="#i-arrow"/></svg></button></div></form></section>
 <div class="layout">
-<aside class="panel library"><div class="section-title"><h2>Dossiers</h2></div><div class="tabs"><button class="tab active" data-filter="all">Tous</button><button class="tab" data-filter="en_cours">En cours</button><button class="tab" data-filter="termine">Terminés</button></div><div id="files"></div></aside>
-<section class="panel document"><div class="section-title"><div><h2 id="doc-name">Aucun PDF sélectionné</h2><small id="doc-meta"></small></div><a id="download" hidden class="quiet">Télécharger</a></div>
-<div class="toolbar"><button id="prev" disabled aria-label="Page précédente">‹</button><span id="page-label">– / –</span><button id="next" disabled aria-label="Page suivante">›</button></div><div class="viewer" id="viewer"><div class="empty" id="empty"><span class="paper-icon">PDF</span><p>Choisissez un dossier.</p></div><div id="page-wrap" hidden><img id="page" alt="Page du PDF"><img id="mark" alt="Position de la signature" hidden></div></div></section>
-<aside class="panel sign"><h2>Circuit hiérarchique</h2><div id="circuit"><p class="hint">Sélectionnez un document.</p></div><p class="status-box" id="sign-status">Aucun dossier sélectionné.</p>
-<div id="sign-tools" hidden><h2>Ma signature</h2><p class="hint">Dessinez puis cliquez sur la page à l'endroit souhaité.</p><canvas id="pad" width="600" height="180" aria-label="Zone de dessin"></canvas><button class="quiet" id="clear">Effacer</button><label for="scale">Largeur <b id="size-label">28 %</b></label><input id="scale" type="range" min="10" max="65" value="28"><button id="save" class="button primary wide" disabled>Signer définitivement</button></div>
-<p class="note">Une signature par personne et par dossier. L'ordre ne peut plus être modifié après l'envoi.</p></aside>
-</div></div></main><script src="/static/app.js"></script></body></html>
+<aside class="panel library"><div class="section-head"><h2 id="list-title">Tous les dossiers</h2><span class="count" id="list-count">0</span></div><label class="search"><svg><use href="#i-search"/></svg><input id="search" placeholder="Rechercher" aria-label="Rechercher un dossier"></label><div id="files"></div></aside>
+<section class="panel document"><div class="section-head document-head"><div class="doc-title"><div class="doc-icon"><svg><use href="#i-file"/></svg></div><div><h2 id="doc-name">Aucun document</h2><p id="doc-meta">Sélectionnez un dossier</p></div></div><a id="download" hidden class="secondary icon-btn" title="Télécharger" aria-label="Télécharger"><svg><use href="#i-download"/></svg></a></div>
+<div class="toolbar"><button id="prev" disabled aria-label="Page précédente">‹</button><span id="page-label">– / –</span><button id="next" disabled aria-label="Page suivante">›</button></div><div class="viewer" id="viewer"><div class="empty" id="empty"><span class="empty-icon"><svg><use href="#i-file"/></svg></span><h3>Votre document ici</h3><p>Choisissez un dossier pour consulter le PDF.</p></div><div id="page-wrap" hidden><img id="page" alt="Page du PDF"><div id="zone-layer"></div><img id="mark" alt="Zone de signature" hidden></div></div><div class="viewer-footer" id="viewer-hint">Aucun document sélectionné</div></section>
+<aside class="panel sign"><div class="section-head"><h2>Circuit de signature</h2><span class="count" id="circuit-count">0/0</span></div><div id="circuit"><p class="hint">Sélectionnez un document.</p></div><p class="status-box" id="sign-status">Aucun document sélectionné.</p>
+<div id="zone-tools" hidden><div class="divider"></div><h2>Placer les signatures</h2><p class="hint">Sélectionnez un signataire, puis cliquez ou faites glisser sur la page.</p><label for="zone-signer">Signataire actif</label><select id="zone-signer"></select><label for="zone-width">Largeur <b id="zone-width-value">28 %</b></label><input id="zone-width" type="range" min="5" max="65" value="28"><label for="zone-height">Hauteur <b id="zone-height-value">9 %</b></label><input id="zone-height" type="range" min="3" max="40" value="9"><button class="secondary wide" id="delete-zone">Retirer cette zone</button><button class="secondary wide" id="save-zones">Enregistrer le brouillon</button><button class="primary wide" id="publish">Envoyer pour signature <svg><use href="#i-arrow"/></svg></button></div>
+<div id="sign-tools" hidden><div class="divider"></div><h2>Ma signature</h2><p class="hint" id="signature-hint">Dessinez votre signature.</p><canvas id="pad" width="600" height="180" aria-label="Zone de dessin"></canvas><button class="secondary" id="clear">Effacer</button><div id="legacy-controls" hidden><label for="scale">Largeur <b id="size-label">28 %</b></label><input id="scale" type="range" min="10" max="65" value="28"></div><button id="save" class="primary wide" disabled>Signer définitivement <svg><use href="#i-check"/></svg></button></div><p class="note"><svg><use href="#i-lock"/></svg> L'ordre et les emplacements sont verrouillés après l'envoi.</p></aside>
+</div>
+</main></div><script src="/static/app.js?v=3"></script></body></html>

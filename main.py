@@ -150,7 +150,8 @@ def get_state(uid: UUID):
 
 
 def allowed(data, user):
-    return user == "administrateur" or user == data["requester"] or user in data["order"]
+    return (user == "administrateur" or user == data["requester"]
+            or (not data.get("draft", False) and user in data["order"]))
 
 
 def access(uid, user):
@@ -162,9 +163,12 @@ def access(uid, user):
 
 def view(data, user):
     signed = len(data["signatures"])
-    current = data["order"][signed] if signed < len(data["order"]) else None
-    return {**data, "current_signer": current,
-            "status": "termine" if current is None else "en_cours",
+    draft = data.get("draft", False)
+    current = data["order"][signed] if not draft and signed < len(data["order"]) else None
+    return {**data, "zones": data.get("zones", {}),
+            "current_signer": current,
+            "status": "brouillon" if draft else ("termine" if current is None else "en_cours"),
+            "can_edit": draft and user == data["requester"],
             "can_sign": current == user}
 
 
@@ -215,7 +219,7 @@ def upload(file: UploadFile = File(...), order: str = Form(...),
             pages = doc.page_count
         data = {"id": str(uid), "name": clean_name(file.filename),
                 "size": size, "pages": pages, "requester": user,
-                "order": signers, "signatures": [],
+                "order": signers, "signatures": [], "draft": True, "zones": {},
                 "created_at": datetime.now(timezone.utc).isoformat()}
         with LOCK:
             temp.replace(dest)
@@ -228,6 +232,64 @@ def upload(file: UploadFile = File(...), order: str = Form(...),
     finally:
         temp.unlink(missing_ok=True)
         file.file.close()
+
+
+class Zone(BaseModel):
+    page: int = Field(ge=1, le=200)
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+    width: float = Field(ge=0.03, le=1)
+    height: float = Field(ge=0.015, le=1)
+
+
+class ZoneLayout(BaseModel):
+    zones: dict[str, Zone] = Field(max_length=3)
+
+
+def validate_zones(workflow, layout, complete=False):
+    zones = {signer: zone.model_dump() for signer, zone in layout.zones.items()}
+    if any(signer not in workflow["order"] for signer in zones):
+        raise HTTPException(400, "Signataire absent du circuit")
+    if complete and set(zones) != set(workflow["order"]):
+        raise HTTPException(400, "Placez une zone de signature pour chaque signataire")
+    for zone in zones.values():
+        if (zone["page"] > workflow["pages"] or zone["x"] + zone["width"] > 1.000001
+                or zone["y"] + zone["height"] > 1.000001):
+            raise HTTPException(400, "La zone doit rester dans une page valide")
+    for n, a in enumerate(zones.values()):
+        for b in list(zones.values())[n + 1:]:
+            if (a["page"] == b["page"] and
+                a["x"] < b["x"] + b["width"] - 0.000001 and
+                b["x"] < a["x"] + a["width"] - 0.000001 and
+                a["y"] < b["y"] + b["height"] - 0.000001 and
+                b["y"] < a["y"] + a["height"] - 0.000001):
+                raise HTTPException(400, "Les zones de signature ne doivent pas se chevaucher")
+    return zones
+
+
+def update_layout(uid, layout, user, publish):
+    with LOCK:
+        workflow = access(uid, user)
+        if user != workflow["requester"]:
+            raise HTTPException(403, "Seul le demandeur peut placer les zones")
+        if not workflow.get("draft", False):
+            raise HTTPException(409, "Le circuit envoyé est verrouillé")
+        workflow["zones"] = validate_zones(workflow, layout, complete=publish)
+        if publish:
+            workflow["draft"] = False
+            workflow["published_at"] = datetime.now(timezone.utc).isoformat()
+        save_state(workflow)
+        return view(workflow, user)
+
+
+@app.put("/api/documents/{uid}/zones")
+def save_zones(uid: UUID, layout: ZoneLayout, user: str = Depends(current_user)):
+    return update_layout(uid, layout, user, publish=False)
+
+
+@app.put("/api/documents/{uid}/publish")
+def publish_circuit(uid: UUID, layout: ZoneLayout, user: str = Depends(current_user)):
+    return update_layout(uid, layout, user, publish=True)
 
 
 @app.get("/api/documents/{uid}")
@@ -280,6 +342,15 @@ def sign(uid: UUID, data: Signature, user: str = Depends(current_user)):
             raise HTTPException(409, "Vous avez déjà signé ce document")
         if view(workflow, user)["current_signer"] != user:
             raise HTTPException(409, "Attendez votre tour de signature")
+        zone = workflow.get("zones", {}).get(user)
+        if zone:
+            # Les coordonnées enregistrées par le demandeur font autorité.
+            if data.page != zone["page"] or any(
+                abs(getattr(data, key) - zone[key]) > 0.000001
+                for key in ("x", "y", "width", "height")
+            ):
+                raise HTTPException(409, "La signature doit utiliser la zone attribuée")
+            data = data.model_copy(update=zone)
         if data.x + data.width > 1.00001 or data.y + data.height > 1.00001:
             raise HTTPException(400, "La signature doit rester dans la page")
         try:
@@ -314,7 +385,7 @@ def sign(uid: UUID, data: Signature, user: str = Depends(current_user)):
                                 r.width * (data.x + data.width),
                                 r.height * (data.y + data.height))
                 page.insert_image(box * page.derotation_matrix, stream=raw,
-                                  rotate=page.rotation, keep_proportion=False, overlay=True)
+                                  rotate=page.rotation, keep_proportion=True, overlay=True)
                 doc.save(temp, garbage=4, deflate=True)
             temp.replace(final)
             workflow["signatures"].append({"signer": user, "version": str(version),
