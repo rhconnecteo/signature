@@ -4,7 +4,7 @@ let user=null,docs=[],current=null,page=1,filter="all",ink=false,drawing=false;
 let selectedSigner=null,zones={},dirty=false,placement=null,moving=false,serial=0,busy=false,loading=false;
 const pad=$("pad"),ctx=pad.getContext("2d"),image=$("page"),wrap=$("page-wrap"),mark=$("mark");
 ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#193a64";ctx.fillStyle="#193a64";
-const colors=["#00877b","#b16a2c","#6965b1"];
+const colors=["#087b77","#367db5","#6965b1"];
 const url=d=>"/api/documents/"+d.id;
 const label=s=>!s?"—":s==="administrateur"?"Administrateur":s==="demandeur"?"Demandeur":s.replace("signataire","Signataire ");
 const titles={all:"Tous les dossiers",brouillon:"Brouillons",en_cours:"En cours",termine:"Terminés"};
