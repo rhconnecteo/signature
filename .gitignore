@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 PDF_originaux/
 PDF_signes/
+.env
+circuits/

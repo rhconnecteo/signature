@@ -1,30 +1,32 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DigiSign Local</title>
-<link rel="stylesheet" href="/static/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiSign Local</title><link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header><div class="brand"><span class="logo">D</span><div><strong>DigiSign</strong><small>Signature PDF locale</small></div></div><span class="local"><i></i> Sur cet ordinateur</span></header>
+<header><div class="brand"><span class="logo">D</span><div><strong>DigiSign</strong><small>Signature PDF locale</small></div></div><div class="account" hidden id="account"><span id="who" class="local"></span><button class="quiet" id="logout">Déconnexion</button></div></header>
 <main>
-<div class="heading"><div><p class="eyebrow">ESPACE DOCUMENTAIRE</p><h1>Signer un document</h1></div><label class="button primary">+ Importer un PDF<input id="file" type="file" accept=".pdf,application/pdf" hidden></label></div>
+<section id="login-panel" class="panel login-panel">
+<h1>Connexion</h1><p class="hint">Connectez-vous avec votre compte personnel.</p>
+<form id="login-form"><label for="username">Utilisateur</label><input id="username" autocomplete="username" required placeholder="demandeur"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required><button class="button primary wide" type="submit">Se connecter</button><p id="login-error" role="alert" hidden></p></form>
+</section>
+<div id="workspace" hidden>
+<div class="heading"><div><h1 id="heading">Mes dossiers</h1><p class="hint" id="subtitle"></p></div><button class="quiet" id="refresh">Actualiser</button></div>
+<section class="panel" id="request-panel" hidden>
+<h2>Nouvelle demande de signature</h2><p class="hint">Choisissez les signataires dans l’ordre souhaité. Un compte ne peut apparaître qu'une fois.</p>
+<form id="request-form">
+<div class="order-fields"><label>Étape 1<select class="order" required><option value="">Choisir un signataire</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label>
+<label>Étape 2<select class="order"><option value="">Aucune</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label>
+<label>Étape 3<select class="order"><option value="">Aucune</option><option>signataire1</option><option>signataire2</option><option>signataire3</option></select></label></div>
+<div class="upload-controls"><input id="file" type="file" accept=".pdf,application/pdf" required><button class="button primary" type="submit">Envoyer la demande</button></div>
+</form></section>
 <p id="message" role="status" hidden></p>
 <div class="layout">
-<aside class="panel library"><div class="section-title"><h2>Documents</h2><button class="quiet" id="refresh">Actualiser</button></div><div class="tabs"><button class="tab active" data-kind="original">Originaux</button><button class="tab" data-kind="signed">Signés</button></div><div id="files"></div><p class="hint">Les fichiers restent dans les dossiers locaux. L'original n'est jamais modifié.</p></aside>
-<section class="panel document"><div class="section-title"><div><h2 id="doc-name">Aucun PDF sélectionné</h2><small id="doc-meta">Importe un PDF pour commencer.</small></div><a id="download" hidden class="quiet">Télécharger</a></div>
-<div class="toolbar"><button id="prev" disabled aria-label="Page précédente">‹</button><span id="page-label">– / –</span><button id="next" disabled aria-label="Page suivante">›</button></div>
-<div class="viewer" id="viewer"><div class="empty" id="empty"><span class="paper-icon">PDF</span><h3>Votre document ici</h3><p>Choisissez un PDF dans la bibliothèque.</p></div><div id="page-wrap" hidden><img id="page" alt="Page du PDF"><img id="mark" alt="Position de la signature" hidden></div></div>
-</section>
-<aside class="panel sign"><h2>Ma signature</h2><p class="hint">Dessine ta signature avec la souris ou le doigt.</p><canvas id="pad" width="600" height="180" aria-label="Zone de dessin de signature"></canvas><button class="quiet" id="clear">Effacer</button>
-<div class="step"><span>1</span><div><strong>Positionner</strong><p>Clique sur la page à l'endroit souhaité. Tu peux aussi déplacer la signature.</p></div></div>
-<label for="scale">Largeur de signature <b id="size-label">28 %</b></label><input id="scale" type="range" min="10" max="65" value="28">
-<div class="step"><span>2</span><div><strong>Enregistrer</strong><p>Une nouvelle copie du PDF est créée dans PDF_signes.</p></div></div>
-<button id="save" class="button primary wide" disabled>Signer et enregistrer</button>
-<a id="signed-download" class="button secondary wide" hidden>Télécharger le PDF signé</a>
-<p class="note">Signature manuscrite visuelle, sans certificat numérique.</p>
-</aside>
-</div></main>
-<script src="/static/app.js"></script>
-</body></html>
+<aside class="panel library"><div class="section-title"><h2>Dossiers</h2></div><div class="tabs"><button class="tab active" data-filter="all">Tous</button><button class="tab" data-filter="en_cours">En cours</button><button class="tab" data-filter="termine">Terminés</button></div><div id="files"></div></aside>
+<section class="panel document"><div class="section-title"><div><h2 id="doc-name">Aucun PDF sélectionné</h2><small id="doc-meta"></small></div><a id="download" hidden class="quiet">Télécharger</a></div>
+<div class="toolbar"><button id="prev" disabled aria-label="Page précédente">‹</button><span id="page-label">– / –</span><button id="next" disabled aria-label="Page suivante">›</button></div><div class="viewer" id="viewer"><div class="empty" id="empty"><span class="paper-icon">PDF</span><p>Choisissez un dossier.</p></div><div id="page-wrap" hidden><img id="page" alt="Page du PDF"><img id="mark" alt="Position de la signature" hidden></div></div></section>
+<aside class="panel sign"><h2>Circuit hiérarchique</h2><div id="circuit"><p class="hint">Sélectionnez un document.</p></div><p class="status-box" id="sign-status">Aucun dossier sélectionné.</p>
+<div id="sign-tools" hidden><h2>Ma signature</h2><p class="hint">Dessinez puis cliquez sur la page à l'endroit souhaité.</p><canvas id="pad" width="600" height="180" aria-label="Zone de dessin"></canvas><button class="quiet" id="clear">Effacer</button><label for="scale">Largeur <b id="size-label">28 %</b></label><input id="scale" type="range" min="10" max="65" value="28"><button id="save" class="button primary wide" disabled>Signer définitivement</button></div>
+<p class="note">Une signature par personne et par dossier. L'ordre ne peut plus être modifié après l'envoi.</p></aside>
+</div></div></main><script src="/static/app.js"></script></body></html>

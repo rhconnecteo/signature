@@ -1,33 +1,52 @@
-# DigiSign Local - Windows
-Aucun Docker, aucune base de données, aucun cloud. Python 3.12 recommandé.
-Extraire le dossier DigiSign_Local dans D:\Miary. Dans VS Code (terminal
-PowerShell Windows, pas WSL), exécuter :
+# DigiSign Local - circuit hiérarchique
+
+Application locale Windows/WSL, sans Docker ni PostgreSQL.
+Python 3.12 recommandé. Le PDF original est conservé, les versions signées
+sont enregistrées dans PDF_signes et les circuits dans circuits/ (JSON local).
+
+## Installation Windows
+Dans le dossier du dépôt, terminal PowerShell VS Code :
 ```powershell
-cd "D:\Miary\DigiSign_Local"
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8087
+.\.venv\Scripts\python.exe setup_env.py
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8087 --workers 1
 ```
-Ouvrir http://127.0.0.1:8087. Pour arrêter Ctrl+C.
-Si Python 3.12 n'est pas disponible, installer Python pour Windows ou
-utiliser une version Python compatible déjà installée.
-Les dossiers PDF_originaux et PDF_signes sont automatiquement créés
-à côté du code. L'UUID évite les collisions ; le nom original est conservé.
-Pour signer : importer un PDF, choisir une page, dessiner, cliquer sur la
-page à l'endroit souhaité, régler la taille, puis Signer et enregistrer.
-Une copie est créée. Pour ajouter d'autres signatures, sélectionner la
-copie signée et recommencer : une nouvelle version sera créée.
-Pour redémarrer, relancer seulement la commande uvicorn.
-Alternative WSL : cd /mnt/d/Miary/DigiSign_Local, python3 -m venv .venv-wsl,
-source .venv-wsl/bin/activate, pip install -r requirements.txt, puis
-python -m uvicorn main:app --host 127.0.0.1 --port 8087.
-Ne pas mélanger les environnements virtuels Windows et Linux.
+Ouvrir http://127.0.0.1:8087. Ouvrir le fichier .env avec VS Code pour
+retrouver les mots de passe générés. Ne jamais publier ce fichier.
+Si .env existe déjà, le script ne l'écrase pas : compléter manuellement
+les variables manquantes d'après .env.example puis redémarrer le serveur.
+Sous WSL : utiliser python3 -m venv .venv-wsl, puis
+.venv-wsl/bin/python à la place du Python Windows.
 
-Attention : outil local individuel, sans comptes ni audit, signature
-manuscrite visuelle et non signature numérique certifiée. Ne pas exposer
-sur Internet. Utiliser des PDF de test et sauvegarder librement les dossiers.
-Les PDF chiffrés et les PDF de plus de 200 pages ou 40 Mio sont refusés.
-Modifier un PDF déjà signé numériquement peut invalider sa certification :
-conserver toujours l'original. Aucun document n'est envoyé par le code
-vers un service externe.
+## Comptes
+- administrateur : consulte et télécharge tous les dossiers.
+- demandeur : importe un PDF et choisit 1 à 3 signataires distincts.
+- signataire1, signataire2, signataire3 : consultent leurs dossiers et ne
+  peuvent signer que lorsque leur étape est active.
 
+Exemple : signataire3 → signataire1 → signataire2.
+Le signataire 1 attend le 3, le 2 attend le 1. Une signature validée ne peut
+être refaite. Après la dernière signature, le dossier est verrouillé.
+L'ordre est fixé à l'envoi. Le backend vérifie toutes ces règles, même
+si une requête API est faite directement. L'interface se rafraîchit toutes
+les 5 secondes. Les dates sont enregistrées en UTC et affichées en heure locale.
+Les sessions expirent après 8h ou au redémarrage.
+
+## Stockage
+Conserver ensemble PDF_originaux/, PDF_signes/, circuits/ et .env (sauvegarde
+privée). Les anciens PDF sans fichier de circuit restent sur le disque,
+mais ne sont pas affectés automatiquement à un circuit : réimporter un
+original pour créer une nouvelle demande. Ne pas modifier les JSON ou les PDF
+manuellement, ni lancer plusieurs instances sur le même dossier.
+Un seul worker Uvicorn est requis pour le verrou de signature concurrente.
+
+Ce projet est pédagogique et local, sans certificat numérique ni audit
+inviolable. Ne pas l'exposer sur Internet ni y mettre des fichiers RH
+confidentiels sans mesures de sécurité supplémentaires.
+
+## Tests
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
+.\.venv\Scripts\python.exe -m unittest -v test_workflow
+```
