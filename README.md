@@ -31,8 +31,3 @@ Modifier un PDF déjà signé numériquement peut invalider sa certification :
 conserver toujours l'original. Aucun document n'est envoyé par le code
 vers un service externe.
 
-Tests optionnels (Windows) :
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
-.\.venv\Scripts\python.exe -m unittest -v test_local
-```
